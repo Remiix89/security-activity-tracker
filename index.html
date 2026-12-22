@@ -126,6 +126,10 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #offModal{display:none;position:fixed;inset:0;z-index:50;background:#000d;align-items:center;justify-content:center;padding:16px}
 #offModal.open{display:flex}
+.ibtn{border-radius:0;font-family:var(--stencil);font-weight:400;font-size:16px;letter-spacing:.08em;background:#141416;border:1px solid #4a1d23;color:#e8e8eb;padding:13px 4px;cursor:pointer}
+.ibtn.active{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:0 0 16px #ff2b3f66,inset 0 0 0 1px #ff8a96}
+.alarm{clip-path:none;font-size:15px;padding:16px;background:repeating-linear-gradient(-45deg,#c8102e 0 14px,#8a0f1f 14px 28px);border:2px solid #ff8a96;color:#fff;text-shadow:0 1px 2px #000}
+.noteitem.alarmitem{border-left:3px solid #ff2b3f;background:#1a0a0d;padding-right:8px}
 /* Report / print */
 #report{display:none;position:fixed;inset:0;z-index:20;background:#25272c;overflow:auto}
 #report.open{display:block}
@@ -190,7 +194,25 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 </section>
 
 <section class="panel">
- <div class="topline"><h2>04 / GATE RELIEF</h2><span id="gateStatus" class="status">NO RELIEF</span></div>
+ <div class="topline"><h2>04 / INDOOR ROUNDS — YZ</h2><span id="indoorStatus" class="status">NO ROUND</span></div>
+ <div class="field" style="margin-top:14px"><label>SELECT RESPONSE</label></div>
+ <div class="buildings" id="respButtons" style="margin-top:0;grid-template-columns:1fr 1fr"></div>
+ <div class="field" style="margin-top:12px"><label>SELECT PATROL</label></div>
+ <div class="buildings" id="patrolButtons" style="margin-top:0;grid-template-columns:1fr 1fr"></div>
+ <div class="timerbox">
+  <div class="elapsedrow" style="margin-top:0;padding-top:0;border-top:0"><div class="kicker">ROUND ELAPSED</div><div class="elapsed idle" id="indoorElapsed">00:00:00</div></div>
+  <div class="times"><span>RESPONSE: <b id="inResp">—</b></span><span>PATROL: <b id="inPatrol">—</b></span><span>START: <b id="inStart">—</b></span><span>STOP: <b id="inEnd">—</b></span></div>
+ </div>
+ <div class="actions"><button class="primary" id="indoorStartBtn">▶ START ROUND</button><button class="secondary" id="indoorEndBtn" disabled>■ STOP ROUND</button></div>
+ <p class="notehint">The response and patrol selected at start are attached to the round. Reload-safe: an active round survives page refreshes.</p>
+ <div class="field" style="margin-top:14px"><label for="indoorNote">INDOOR ROUND NOTES</label><textarea id="indoorNote" style="min-height:84px" placeholder="Example: Checked 2nd floor corridor and stairwells. All doors secure."></textarea></div>
+ <button class="save" id="indoorNoteBtn" disabled>＋ ADD TIMESTAMPED NOTE</button>
+ <button class="save alarm" id="indoorAlarmBtn" disabled>⚠ ALARM — RECORD FOR SELECTED RESPONSE</button>
+ <p class="notehint" id="indoorNoteHint"></p>
+ <div id="indoorHistory"></div>
+</section>
+<section class="panel">
+ <div class="topline"><h2>05 / GATE RELIEF</h2><span id="gateStatus" class="status">NO RELIEF</span></div>
  <div class="buildings" id="gateButtons" style="margin-top:0"></div>
  <div class="timerbox">
   <div class="elapsedrow" style="margin-top:0;padding-top:0;border-top:0"><div class="kicker">RELIEF ELAPSED</div><div class="elapsed idle" id="gateElapsed">00:00:00</div></div>
@@ -201,7 +223,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
  <div id="gateHistory"></div>
 </section>
 <section class="panel">
- <div class="topline"><h2>05 / ESCORT</h2><span id="escortStatus" class="status">NO ESCORT</span></div>
+ <div class="topline"><h2>06 / ESCORT</h2><span id="escortStatus" class="status">NO ESCORT</span></div>
  <div class="timerbox" style="margin-top:0">
   <div class="elapsedrow" style="margin-top:0;padding-top:0;border-top:0"><div class="kicker">ESCORT ELAPSED</div><div class="elapsed idle" id="escortElapsed">00:00:00</div></div>
   <div class="times"><span>START: <b id="escortStart">—</b></span><span>STOP: <b id="escortEnd">—</b></span></div>
@@ -214,7 +236,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
  <div id="escortHistory"></div>
 </section>
 <section class="panel">
- <div class="topline"><h2>06 / PATROL HISTORY</h2><div class="tools"><button class="secondary" id="previewBtn">⎙ PREVIEW / PRINT ALL</button><button class="secondary" id="exportBtn">↓ EXPORT CSV</button><button class="secondary" id="clearBtn">CLEAR HISTORY</button></div></div>
+ <div class="topline"><h2>07 / PATROL HISTORY</h2><div class="tools"><button class="secondary" id="previewBtn">⎙ PREVIEW / PRINT ALL</button><button class="secondary" id="exportBtn">↓ EXPORT CSV</button><button class="secondary" id="clearBtn">CLEAR HISTORY</button></div></div>
  <div id="history"><div class="empty">No patrol entries saved yet.</div></div>
 </section>
 <footer>LOCAL DEVICE LOG • Entries are saved in this browser on this device. Clearing browser data erases them; export CSV for backups.</footer>
@@ -262,6 +284,11 @@ const K_ES='securityEscorts',K_ESA='securityEscortActive';
 let escorts=load(K_ES,[]),escortActive=load(K_ESA,null);
 if(!Array.isArray(escorts))escorts=[];
 if(!escortActive||typeof escortActive.startMs!=='number'||escortActive.endMs)escortActive=null;
+const K_IN='securityIndoor',K_INA='securityIndoorActive';
+const IDX=['One','Two'];
+let indoors=load(K_IN,[]),indoorActive=load(K_INA,null),respSel='One',patrolSel='One';
+if(!Array.isArray(indoors))indoors=[];
+if(!indoorActive||typeof indoorActive.startMs!=='number'||indoorActive.endMs)indoorActive=null;
 
 const fmt=d=>new Date(d).toLocaleString([], {month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const clock12=d=>new Date(d).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -284,6 +311,7 @@ function tickClock(){
  $('elapsed').textContent=active?duration(Date.now()-active.startMs):'00:00:00';
  $('gateElapsed').textContent=gateActive?duration(Date.now()-gateActive.startMs):'00:00:00';
  $('escortElapsed').textContent=escortActive?duration(Date.now()-escortActive.startMs):'00:00:00';
+ $('indoorElapsed').textContent=indoorActive?duration(Date.now()-indoorActive.startMs):'00:00:00';
 }
 
 function renderChecks(){
@@ -363,8 +391,8 @@ $('history').addEventListener('click',e=>{
 });
 
 function reportHTML(){
- if(!rounds.length&&!reliefs.length&&!escorts.length)return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">No entries saved yet.</div>`;
- return roundsReportHTML()+reliefHTML()+escortHTML();
+ if(!rounds.length&&!reliefs.length&&!escorts.length&&!indoors.length)return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">No entries saved yet.</div>`;
+ return roundsReportHTML()+reliefHTML()+escortHTML()+indoorHTML();
 }
 function roundsReportHTML(){
  const list=rounds.slice().reverse();
@@ -400,6 +428,10 @@ function exportCSV(){
   rows.push([]);rows.push(['ESCORT']);rows.push(['Start','Stop','Duration','Note Time','Note']);
   escorts.forEach(e=>{const b=[e.start,e.end,duration(e.durationMs||0)];if(!e.notes?.length)rows.push([...b,'','']);else e.notes.forEach(n=>rows.push([...b,n.time,n.text]))});
  }
+ if(indoors.length){
+  rows.push([]);rows.push(['INDOOR ROUNDS - YZ']);rows.push(['Response','Patrol','Start','Stop','Duration','Note Time','Type','Alarm Response','Note']);
+  indoors.forEach(e=>{const b=[e.response,e.patrol,e.start,e.end,duration(e.durationMs||0)];if(!e.notes?.length)rows.push([...b,'','','','']);else e.notes.forEach(n=>rows.push([...b,n.time,n.alarm?'ALARM':'NOTE',n.alarm?n.response:'',n.text]))});
+ }
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.href=url;a.download='security-rounds-log'+(OFFICER?'-'+String(OFFICER.id).replace(/[^\w-]/g,''):'')+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -414,7 +446,7 @@ $('closeReportBtn').addEventListener('click',closeReport);
 $('printBtn').addEventListener('click',()=>window.print());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReport()});
 $('clearBtn').addEventListener('click',()=>{
- if(confirm('Permanently clear all saved patrol history, gate relief, and escort entries from this browser?')){rounds=[];saveHistory();renderHistory();setUI();reliefs=[];saveReliefs();renderReliefs();escorts=[];saveEscorts();renderEscorts()}
+ if(confirm('Permanently clear all saved patrol history, gate relief, escort, and indoor round entries from this browser?')){rounds=[];saveHistory();renderHistory();setUI();reliefs=[];saveReliefs();renderReliefs();escorts=[];saveEscorts();renderEscorts();indoors=[];saveIndoors();renderIndoor()}
 });
 
 // ===== Gate relief =====
@@ -552,6 +584,94 @@ $('offSave').addEventListener('click',saveOfficer);
 $('offCancel').addEventListener('click',()=>{if(OFFICER)$('offModal').classList.remove('open')});
 ['offNameIn','offIdIn'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')saveOfficer()}));
 
+// ===== Indoor rounds (YZ) =====
+function saveIndoors(){save(K_IN,indoors)}
+function saveIndoorActive(){try{indoorActive?localStorage.setItem(K_INA,JSON.stringify(indoorActive)):localStorage.removeItem(K_INA)}catch(e){console.warn('Storage write failed',e)}}
+function setIndoorSel(){
+ document.querySelectorAll('[data-resp]').forEach(x=>x.classList.toggle('active',x.dataset.resp===respSel));
+ document.querySelectorAll('[data-patrol]').forEach(x=>x.classList.toggle('active',x.dataset.patrol===patrolSel));
+}
+function initIndoor(){
+ $('respButtons').innerHTML=IDX.map(r=>`<button class="ibtn" data-resp="${r}">RESPONSE ${r.toUpperCase()}</button>`).join('');
+ $('patrolButtons').innerHTML=IDX.map(r=>`<button class="ibtn" data-patrol="${r}">PATROL ${r.toUpperCase()}</button>`).join('');
+ $('respButtons').addEventListener('click',e=>{const v=e.target.closest('[data-resp]')?.dataset.resp;if(v){respSel=v;setIndoorSel()}});
+ $('patrolButtons').addEventListener('click',e=>{const v=e.target.closest('[data-patrol]')?.dataset.patrol;if(v){patrolSel=v;setIndoorSel()}});
+ if(indoorActive){respSel=indoorActive.response;patrolSel=indoorActive.patrol}
+ setIndoorSel();
+ $('indoorStartBtn').addEventListener('click',startIndoor);
+ $('indoorEndBtn').addEventListener('click',endIndoor);
+ $('indoorNoteBtn').addEventListener('click',()=>addIndoorEntry(false));
+ $('indoorAlarmBtn').addEventListener('click',()=>addIndoorEntry(true));
+ $('indoorHistory').addEventListener('click',e=>{
+  const b=e.target.closest('[data-idelete]');if(!b)return;
+  if(confirm('Delete this indoor round entry?')){indoors.splice(Number(b.dataset.idelete),1);saveIndoors();renderIndoor()}
+ });
+}
+function updateIndoorNoteUI(){
+ const ok=!!(indoorActive||indoors.length);
+ $('indoorNoteBtn').disabled=!ok;$('indoorAlarmBtn').disabled=!ok;
+ $('indoorNoteHint').textContent=indoorActive?'Notes attach to the active round. ALARM is tagged with the response selected when pressed (text in the notes box is included; optional).':indoors.length?'Notes and alarms will be added to the most recent round.':'Start an indoor round to record notes and alarms.';
+}
+function setIndoorUI(){
+ const live=!!indoorActive;
+ $('indoorStatus').textContent=live?`ROUND IN PROGRESS • RESP ${indoorActive.response.toUpperCase()} • PATROL ${indoorActive.patrol.toUpperCase()}`:'NO ROUND';
+ $('indoorStatus').classList.toggle('live',live);
+ $('indoorElapsed').classList.toggle('idle',!live);
+ $('indoorStartBtn').disabled=live;$('indoorEndBtn').disabled=!live;
+ if(live){$('inResp').textContent=indoorActive.response.toUpperCase();$('inPatrol').textContent=indoorActive.patrol.toUpperCase();$('inStart').textContent=clock12(indoorActive.startMs);$('inEnd').textContent='—'}
+ updateIndoorNoteUI();tickClock();
+}
+function startIndoor(){
+ if(indoorActive)return;
+ const now=Date.now();
+ indoorActive={id:crypto.randomUUID?crypto.randomUUID():String(now),response:respSel,patrol:patrolSel,startMs:now,start:new Date(now).toISOString(),end:null,endMs:null,notes:[]};
+ saveIndoorActive();setIndoorUI();
+}
+function endIndoor(){
+ if(!indoorActive)return;
+ indoorActive.endMs=Date.now();indoorActive.end=new Date(indoorActive.endMs).toISOString();
+ indoorActive.durationMs=indoorActive.endMs-indoorActive.startMs;
+ const done=indoorActive;
+ indoors.unshift(done);saveIndoors();
+ indoorActive=null;saveIndoorActive();setIndoorUI();
+ $('inResp').textContent=done.response.toUpperCase();$('inPatrol').textContent=done.patrol.toUpperCase();$('inStart').textContent=clock12(done.startMs);$('inEnd').textContent=clock12(done.endMs);
+ renderIndoor();
+}
+function addIndoorEntry(alarm){
+ const raw=$('indoorNote').value.trim();
+ if(!alarm&&!raw)return alert('Enter a note first.');
+ const target=indoorActive||indoors[0];
+ if(!target)return alert('Start an indoor round before adding notes.');
+ const n={time:new Date().toISOString(),text:raw||'Alarm activated'};
+ if(alarm){n.alarm=true;n.response=respSel}
+ if(!indoorActive)n.post=true;
+ target.notes=target.notes||[];target.notes.push(n);
+ if(indoorActive)saveIndoorActive();else{saveIndoors();renderIndoor()}
+ const a=target.notes.filter(x=>x.alarm).length,t=target.notes.length-a;
+ $('indoorNote').value='';
+ $('indoorNoteHint').textContent=(alarm?`ALARM recorded for Response ${respSel} at `:'Note added at ')+clock12(Date.now())+` — ${a} alarm(s), ${t} note(s) on this round.`;
+}
+function indoorNoteHTML(n){
+ return n.alarm
+  ?`<div class="noteitem alarmitem"><b>ALARM — RESPONSE ${String(n.response).toUpperCase()} • ${fmt(n.time)}${n.post?' (after round)':''}</b><br>${escapeHtml(n.text)}</div>`
+  :`<div class="noteitem"><b>${fmt(n.time)}${n.post?' (after round)':''}</b><br>${escapeHtml(n.text)}</div>`;
+}
+function renderIndoor(){
+ updateIndoorNoteUI();
+ const root=$('indoorHistory');
+ if(!indoors.length){root.innerHTML='<div class="empty">No indoor round entries saved yet.</div>';return}
+ root.innerHTML=indoors.map((e,i)=>{
+  const al=(e.notes||[]).some(n=>n.alarm);
+  return `<article class="entry ${al?'flag':''}"><div class="entryhead"><span>YZ • RESPONSE ${e.response.toUpperCase()} • PATROL ${e.patrol.toUpperCase()}${al?' ⚠':''}</span><span>${duration(e.durationMs||0)}</span></div><div class="entrymeta">START ${fmt(e.start)}<br>STOP ${fmt(e.end)}</div>${(e.notes||[]).map(indoorNoteHTML).join('')||'<div class="entrymeta">No notes recorded.</div>'}<div class="tools" style="margin-top:10px"><button class="secondary" data-idelete="${i}">DELETE ENTRY</button></div></article>`;
+ }).join('');
+}
+function indoorHTML(){
+ if(!indoors.length)return '';
+ const list=indoors.slice().reverse(),total=indoors.reduce((a,e)=>a+(e.durationMs||0),0),alarms=indoors.reduce((a,e)=>a+(e.notes||[]).filter(n=>n.alarm).length,0);
+ return `<div class="sum" style="margin-top:18px"><span><b>INDOOR ROUNDS — YZ</b></span><span><b>Rounds:</b> ${indoors.length}</span><span><b>Total time:</b> ${duration(total)}</span><span><b>Alarms:</b> ${alarms}</span></div>
+ <table class="gt"><tr><th>#</th><th>Response</th><th>Patrol</th><th>Start</th><th>Stop</th><th>Duration</th></tr>${list.map((e,i)=>`<tr><td>${i+1}</td><td>${e.response}</td><td>${e.patrol}</td><td>${fmt(e.start)}</td><td>${fmt(e.end)}</td><td>${duration(e.durationMs||0)}</td></tr>${(e.notes||[]).map(n=>`<tr><td></td><td colspan="5" style="white-space:pre-wrap${n.alarm?';color:#b51f2a':''}"><b>${n.alarm?'ALARM — Response '+n.response+' • ':''}${fmt(n.time)}${n.post?' (after round)':''}</b> — ${escapeHtml(n.text)}</td></tr>`).join('')}`).join('')}</table>`;
+}
+
 // Boot: restore unfinished round
 initBuildings();
 const saved=load(K_ACT,null);
@@ -562,6 +682,7 @@ if(saved&&typeof saved.startMs==='number'&&!saved.endMs){
 renderHistory();setUI();
 initGates();renderReliefs();setGateUI();
 initEscorts();renderEscorts();setEscortUI();
+initIndoor();renderIndoor();setIndoorUI();
 renderOfficer();if(!OFFICER)openOfficer();
 setInterval(tickClock,250);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
