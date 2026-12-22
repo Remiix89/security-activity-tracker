@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rounds Log">
+<meta name="application-name" content="Security Rounds Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Security Rounds Log</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0d0f;--panel:#17191d;--panel2:#202329;--line:#35383f;--red:#b51f2a;--red2:#e02b38;--text:#f3f4f6;--muted:#a0a4ad;--green:#55c58a;--amber:#f0b429}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#241316 0,#0c0d0f 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{padding:22px 18px 16px;border-bottom:1px solid #492126;background:#101114d9;position:sticky;top:0;z-index:3;backdrop-filter:blur(12px)}
+.head{max-width:920px;margin:auto;display:flex;align-items:center;gap:13px}.crest{width:44px;height:44px;border:1px solid #8e252d;border-radius:12px;display:grid;place-items:center;color:#f04a55;font-size:23px;background:#241316}
+.kicker{font-size:11px;letter-spacing:.18em;color:#e34a54;font-weight:800}.brand{font-size:20px;font-weight:900;letter-spacing:.06em}.sub{font-size:11px;color:var(--muted);letter-spacing:.12em}
+main{max-width:920px;margin:22px auto;padding:0 14px 44px;display:grid;gap:15px}
+.panel{background:linear-gradient(145deg,#1a1c21,#141519);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 30px #0005}
+.panel h2{margin:0 0 14px;font-size:13px;letter-spacing:.13em;color:#e7e7e9}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.topline h2{margin:0}
+.status{font-size:11px;font-weight:800;letter-spacing:.12em;border:1px solid #565b64;border-radius:99px;padding:6px 10px;color:#c4c7ce}
+.status.live{color:#ff7b83;border-color:#a92c36;background:#351519}
+.field label{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;margin-bottom:7px}
+select,textarea,input{width:100%;background:#0f1013;border:1px solid #3b3e46;border-radius:10px;color:var(--text);padding:12px;font:inherit;outline:none}
+select:focus,textarea:focus{border-color:var(--red2);box-shadow:0 0 0 3px #b51f2a2a}
+.buildings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.building{border:1px solid #3b3e46;background:#22252b;color:#e8e8eb;border-radius:9px;padding:11px 5px;font-weight:800;cursor:pointer}
+.building.active{background:#8e1821;border-color:#e34a54;box-shadow:inset 0 0 0 1px #f16a72}
+.timerbox{background:#0e0f12;border:1px solid #3b2024;border-radius:13px;padding:16px;margin-top:14px}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(34px,9vw,54px);font-weight:800;letter-spacing:.03em;line-height:1.1}
+.date{color:var(--muted);font-size:12px;margin-top:3px}
+.elapsedrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #2b2e35}
+.elapsed{font-variant-numeric:tabular-nums;font-size:clamp(22px,6vw,30px);font-weight:800;color:#ff7b83}
+.elapsed.idle{color:#6d717a}
+.times{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}.times b{color:#eee}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+button{border:0;border-radius:10px;padding:13px 15px;font:800 13px system-ui;letter-spacing:.06em;cursor:pointer}
+.primary{background:linear-gradient(135deg,#c62430,#8f141e);color:white}.secondary{background:#30343b;color:#f3f4f6;border:1px solid #4a4e57}.save{background:#e02b38;color:white;width:100%;margin-top:10px}
+button:disabled{opacity:.35;cursor:not-allowed}
+textarea{min-height:112px;resize:vertical}
+.notehint{font-size:12px;color:var(--muted);margin:7px 0 0}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #272a30}
+.chk:first-of-type{border-top:0}
+.chklabel{font-weight:700;font-size:14px}
+.chkbtns{display:flex;gap:8px}
+.opt{padding:9px 14px;font-size:12px;background:#22252b;border:1px solid #3b3e46;color:#d5d7dc;min-width:96px}
+.opt.good.on{background:#17402b;border-color:var(--green);color:#9ff0c4}
+.opt.bad.on{background:#4a1a1f;border-color:var(--red2);color:#ffadb3}
+.entry{border:1px solid #34373e;background:#111317;border-radius:11px;padding:13px;margin-top:10px}
+.entry.flag{border-color:#7a2a31}
+.entryhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
+.entrymeta{color:var(--muted);font-size:12px;margin-top:5px}
+.noteitem{border-left:2px solid var(--red);padding:5px 0 5px 10px;margin-top:8px;color:#d7d9de;font-size:13px;white-space:pre-wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:99px;border:1px solid #3b3e46;color:#cfd2d8}
+.chip.g{border-color:#2d6a49;color:#9ff0c4;background:#10241a}
+.chip.b{border-color:#a92c36;color:#ffadb3;background:#2e1216}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:11px;padding:10px 12px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+footer{text-align:center;color:#777d87;font-size:11px;padding:4px 0 15px}
+/* ===== Tactical theme ===== */
+:root{--red:#c8102e;--red2:#ff2b3f;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;--stencil:Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif}
+::selection{background:#c8102e;color:#fff}
+body{font-family:var(--mono);font-size:14px;background-attachment:fixed;
+ background-image:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(#ff2b3f0b 1px,transparent 1px),linear-gradient(90deg,#ff2b3f0b 1px,transparent 1px),radial-gradient(ellipse at top,#2c0b11 0,#070708 58%);
+ background-size:auto,100% 40px,40px 100%,auto;background-color:#070708}
+.classbar{background:repeating-linear-gradient(-45deg,#c8102e 0 12px,#0a0a0b 12px 24px);text-align:center;padding:3px 0;border-bottom:1px solid #000}
+.classbar span{display:inline-block;background:#c8102e;color:#fff;padding:2px 14px;font:900 11px var(--mono);letter-spacing:.28em}
+header{background:#0a0a0bf2;border-bottom:2px solid var(--red);box-shadow:0 4px 0 #0a0a0b,0 6px 0 #c8102e55}
+.crest{border:0;border-radius:0;background:var(--red);color:#fff;width:46px;height:46px;font-size:24px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.kicker{color:var(--red2);font-family:var(--mono);letter-spacing:.2em}
+.brand{font-family:var(--stencil);font-weight:400;font-size:26px;letter-spacing:.14em;text-transform:uppercase}
+.sub{font-family:var(--mono);color:#b7868b;letter-spacing:.22em}
+.panel{position:relative;border-radius:0;border:1px solid #4a1d23;border-left:4px solid var(--red);background:linear-gradient(145deg,#141416,#0d0d0f);box-shadow:0 10px 26px #0008}
+.panel::before,.panel::after{content:"";position:absolute;right:-1px;width:16px;height:16px;border-right:2px solid var(--red2);pointer-events:none}
+.panel::before{top:-1px;border-top:2px solid var(--red2)}
+.panel::after{bottom:-1px;border-bottom:2px solid var(--red2)}
+.panel h2{font-family:var(--stencil);font-weight:400;font-size:16px;letter-spacing:.16em;color:#fff;text-transform:uppercase}
+.panel h2::before{content:"▌";color:var(--red2);margin-right:7px}
+.field label{font-family:var(--mono);color:#c79ba0;letter-spacing:.16em}
+select,textarea,input{border-radius:0;border:1px solid #4a1d23;border-left:3px solid var(--red);background:#060607;font-family:var(--mono)}
+select:focus,textarea:focus{border-color:var(--red2);box-shadow:0 0 0 2px #ff2b3f33,0 0 14px #ff2b3f33}
+button{border-radius:0;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.primary,.save{background:linear-gradient(135deg,#d9142f,#8a0f1f);color:#fff;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none}
+.secondary{background:#17181b;border:1px solid #5a2a30;color:#f3d7da}
+.secondary:hover:not(:disabled){border-color:var(--red2);color:#fff}
+.primary:hover:not(:disabled),.save:hover:not(:disabled){filter:brightness(1.15)}
+.building{border-radius:0;font-family:var(--stencil);font-weight:400;font-size:18px;letter-spacing:.08em;background:#141416;border:1px solid #4a1d23}
+.building.active{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:0 0 16px #ff2b3f66,inset 0 0 0 1px #ff8a96}
+.status{border-radius:0;font-family:var(--mono);border-color:#5a2a30;background:#0a0a0b}
+.status.live{color:#fff;background:var(--red);border-color:var(--red2);animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 14px #ff2b3f;opacity:.8}}
+.timerbox{border-radius:0;background:#050506;border:1px solid #5a1f27;border-top:3px solid var(--red);box-shadow:inset 0 0 40px #c8102e14}
+.clock{font-family:var(--mono);color:#ff3b4d;text-shadow:0 0 20px #ff2b3f88;font-weight:700}
+.elapsed{font-family:var(--mono);color:#fff}
+.elapsed.idle{color:#5b5f67}
+.times{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.chk{border-top:1px dashed #3a1d22}
+.chklabel{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.opt{background:#141416;border:1px solid #4a1d23}
+.opt.bad.on{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:0 0 12px #ff2b3f55}
+.entry{border-radius:0;background:#0b0b0d;border:1px solid #3a1d22;border-left:3px solid #5a2a30}
+.entry.flag{border-color:#7a2a31;border-left:4px solid var(--red2);background:#12090b}
+.entryhead{font-family:var(--stencil);font-weight:400;font-size:16px;letter-spacing:.1em}
+.chip{border-radius:0;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.noteitem{border-left:3px solid var(--red)}
+footer{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0a0a0b}::-webkit-scrollbar-thumb{background:#5a1f27;border:1px solid #0a0a0b}
+.gate{border-radius:0;font-family:var(--stencil);font-weight:400;font-size:17px;letter-spacing:.1em;background:#141416;border:1px solid #4a1d23;color:#e8e8eb;padding:12px 4px;cursor:pointer}
+.gate.active{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:0 0 16px #ff2b3f66,inset 0 0 0 1px #ff8a96}
+.gt{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}.gt th,.gt td{border:1px solid #ccc;padding:3px 6px;text-align:left}.gt th{background:#eee}
+.officerbar{max-width:920px;margin:12px auto 0;padding:8px 12px;display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;background:#14090b;border:1px solid #5a1f27;border-left:4px solid var(--red);font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.officerbar span{color:#c79ba0}.officerbar b{color:#fff}
+#buildingButtons{grid-template-columns:repeat(3,1fr)}
+.crest{background:none;clip-path:none;border:0;width:44px;height:50px;filter:drop-shadow(0 0 8px #ff2b3f55)}
+.crest svg{display:block;width:100%;height:100%}
+.officerbar button{padding:5px 10px;font-size:11px}
+select,textarea,input{font-size:16px}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#offModal{display:none;position:fixed;inset:0;z-index:50;background:#000d;align-items:center;justify-content:center;padding:16px}
+#offModal.open{display:flex}
+.ibtn{border-radius:0;font-family:var(--stencil);font-weight:400;font-size:16px;letter-spacing:.08em;background:#141416;border:1px solid #4a1d23;color:#e8e8eb;padding:13px 4px;cursor:pointer}
+.ibtn.active{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:0 0 16px #ff2b3f66,inset 0 0 0 1px #ff8a96}
+.alarm{clip-path:none;font-size:15px;padding:16px;background:repeating-linear-gradient(-45deg,#c8102e 0 14px,#8a0f1f 14px 28px);border:2px solid #ff8a96;color:#fff;text-shadow:0 1px 2px #000}
+.noteitem.alarmitem{border-left:3px solid #ff2b3f;background:#1a0a0d;padding-right:8px}
+/* Report / print */
+#report{display:none;position:fixed;inset:0;z-index:20;background:#25272c;overflow:auto}
+#report.open{display:block}
+.rbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 14px;background:#101114;border-bottom:1px solid #492126}
+.rbar .kicker{font-size:11px}
+.paper{background:#fff;color:#111;max-width:820px;margin:18px auto;padding:34px 38px;border-radius:6px;box-shadow:0 10px 40px #0008;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.paper h1{margin:0 0 2px;font-size:22px;letter-spacing:.04em}
+.paper .meta{color:#555;font-size:12px;margin-bottom:14px}
+.paper .sum{display:flex;gap:22px;flex-wrap:wrap;padding:10px 0;border-top:2px solid #111;border-bottom:1px solid #bbb;margin-bottom:14px;font-size:12px}
+.rnd{border:1px solid #999;border-radius:6px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}
+.rnd.flag{border-color:#b51f2a;border-width:2px}
+.rnd h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.rnd .when{color:#444;font-size:12px}
+.rnd table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+.rnd td{border:1px solid #ccc;padding:3px 6px}
+.rnd td.bad{color:#b51f2a;font-weight:700}
+.rnd .n{margin-top:6px;padding-left:8px;border-left:3px solid #999;white-space:pre-wrap;font-size:12px}
+@media(max-width:520px){.paper{padding:18px 14px;margin:0;border-radius:0}.rbar{flex-wrap:wrap}}
+@media(max-width:520px){.panel{padding:14px}.brand{font-size:17px}.buildings{gap:6px}.building{padding:10px 3px}.actions{gap:8px}.opt{min-width:84px;padding:9px 10px}}
+@media print{
+ :root{color-scheme:light}
+ html,body{background:#fff!important;min-height:0}
+ body>*:not(#report){display:none!important}
+ #report{display:block!important;position:static;background:#fff;overflow:visible}
+ .rbar{display:none!important}
+ .paper{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}
+ .rnd.flag,.rnd td.bad{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div class="classbar"><span>▲ RESTRICTED // AUTHORIZED PERSONNEL ONLY ▲</span></div>
+<header><div class="head"><div class="crest"><svg viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Security shield"><path d="M24 2 43 9v15c0 12-8 21-19 26C13 45 5 36 5 24V9z" fill="#c8102e" stroke="#ff8a96" stroke-width="2" stroke-linejoin="round"/><path d="M24 7.5 38 12.5V24c0 8.6-5.6 15.4-14 19.5C15.6 39.4 10 32.6 10 24V12.5z" fill="#0a0a0b" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/><polygon points="24,14 26.5,21.8 34.5,21.9 28,26.6 30.5,34.4 24,29.6 17.5,34.4 20,26.6 13.5,21.9 21.5,21.8" fill="#ffffff"/></svg></div><div><div class="kicker">FIELD OPERATIONS • LOGGING SYSTEM</div><div class="brand">SECURITY ROUNDS LOG</div><div class="sub">BUILDINGS 100–108</div></div></div><div class="officerbar"><span>Officer: <b id="offName">—</b></span><span>ID # <b id="offId">—</b></span><button class="secondary" id="offEdit">EDIT</button></div></header>
+<main>
+<section class="panel">
+ <div class="topline"><h2>01 / PATROL CONTROL</h2><span id="status" class="status">STANDBY</span></div>
+ <div class="field" style="margin-top:14px"><label for="buildingSelect">CURRENT BUILDING</label><select id="buildingSelect"></select></div>
+ <div class="buildings" id="buildingButtons"></div>
+ <div class="timerbox">
+  <div class="kicker">CURRENT TIME</div>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="date" id="date"></div>
+  <div class="elapsedrow"><div class="kicker">ELAPSED ROUND TIME</div><div class="elapsed idle" id="elapsed">00:00:00</div></div>
+  <div class="times"><span>START: <b id="startTime">—</b></span><span>END: <b id="endTime">—</b></span><span>BLDG: <b id="roundBldg">—</b></span></div>
+ </div>
+ <div class="actions"><button class="primary" id="startBtn">▶ START ROUND</button><button class="secondary" id="endBtn" disabled>■ END ROUND</button></div>
+ <p class="notehint">The building selected when you start is attached to that round. Changing the selector during a round only affects your next round. An unfinished round survives page refreshes.</p>
+</section>
+
+<section class="panel">
+ <h2>02 / CHECKPOINT INSPECTION</h2>
+ <div id="checks"></div>
+ <p class="notehint" id="checkHint">Start a round to record checkpoint results. Tap a selected result again to clear it.</p>
+</section>
+
+<section class="panel">
+ <h2>03 / PATROL NOTES</h2>
+ <div class="field"><label for="noteInput">OBSERVATION / INCIDENT / MAINTENANCE / GENERAL NOTE</label><textarea id="noteInput" placeholder="Example: Checked north entrance and loading dock. Doors secure; no unusual activity observed."></textarea></div>
+ <button class="save" id="saveNoteBtn" disabled>＋ ADD TIMESTAMPED NOTE</button>
+ <p class="notehint" id="noteHint">Start a round to attach timestamped notes to it. After ending, notes attach to the most recent round.</p>
+</section>
+
+<section class="panel">
+ <div class="topline"><h2>04 / INDOOR ROUNDS — YZ</h2><span id="indoorStatus" class="status">NO ROUND</span></div>
+ <div class="field" style="margin-top:14px"><label>SELECT RESPONSE</label></div>
+ <div class="buildings" id="respButtons" style="margin-top:0;grid-template-columns:1fr 1fr"></div>
+ <div class="field" style="margin-top:12px"><label>SELECT PATROL</label></div>
+ <div class="buildings" id="patrolButtons" style="margin-top:0;grid-template-columns:1fr 1fr"></div>
+ <div class="timerbox">
+  <div class="elapsedrow" style="margin-top:0;padding-top:0;border-top:0"><div class="kicker">ROUND ELAPSED</div><div class="elapsed idle" id="indoorElapsed">00:00:00</div></div>
+  <div class="times"><span>RESPONSE: <b id="inResp">—</b></span><span>PATROL: <b id="inPatrol">—</b></span><span>START: <b id="inStart">—</b></span><span>STOP: <b id="inEnd">—</b></span></div>
+ </div>
+ <div class="actions"><button class="primary" id="indoorStartBtn">▶ START ROUND</button><button class="secondary" id="indoorEndBtn" disabled>■ STOP ROUND</button></div>
+ <p class="notehint">The response and patrol selected at start are attached to the round. Reload-safe: an active round survives page refreshes.</p>
+ <div class="field" style="margin-top:14px"><label for="indoorNote">INDOOR ROUND NOTES</label><textarea id="indoorNote" style="min-height:84px" placeholder="Example: Checked 2nd floor corridor and stairwells. All doors secure."></textarea></div>
+ <button class="save" id="indoorNoteBtn" disabled>＋ ADD TIMESTAMPED NOTE</button>
+ <button class="save alarm" id="indoorAlarmBtn" disabled>⚠ ALARM — RECORD FOR SELECTED RESPONSE</button>
+ <p class="notehint" id="indoorNoteHint"></p>
+ <div id="indoorHistory"></div>
+</section>
+<section class="panel">
+ <div class="topline"><h2>05 / GATE RELIEF</h2><span id="gateStatus" class="status">NO RELIEF</span></div>
+ <div class="buildings" id="gateButtons" style="margin-top:0"></div>
+ <div class="timerbox">
+  <div class="elapsedrow" style="margin-top:0;padding-top:0;border-top:0"><div class="kicker">RELIEF ELAPSED</div><div class="elapsed idle" id="gateElapsed">00:00:00</div></div>
+  <div class="times"><span>GATE: <b id="gateName">—</b></span><span>START: <b id="gateStart">—</b></span><span>STOP: <b id="gateEnd">—</b></span></div>
+ </div>
+ <div class="actions"><button class="primary" id="gateStartBtn">▶ START RELIEF</button><button class="secondary" id="gateEndBtn" disabled>■ STOP RELIEF</button></div>
+ <p class="notehint">The gate selected when you start is attached to that relief. Reliefs run independently of patrol rounds and survive page refreshes.</p>
+ <div id="gateHistory"></div>
+</section>
+<section class="panel">
+ <div class="topline"><h2>06 / ESCORT</h2><span id="escortStatus" class="status">NO ESCORT</span></div>
+ <div class="timerbox" style="margin-top:0">
+  <div class="elapsedrow" style="margin-top:0;padding-top:0;border-top:0"><div class="kicker">ESCORT ELAPSED</div><div class="elapsed idle" id="escortElapsed">00:00:00</div></div>
+  <div class="times"><span>START: <b id="escortStart">—</b></span><span>STOP: <b id="escortEnd">—</b></span></div>
+ </div>
+ <div class="actions"><button class="primary" id="escortStartBtn">▶ START ESCORT</button><button class="secondary" id="escortEndBtn" disabled>■ STOP ESCORT</button></div>
+ <p class="notehint">Escorts run independently of patrol rounds and gate relief, and survive page refreshes.</p>
+ <div class="field" style="margin-top:14px"><label for="escortNote">ESCORT NOTES / DETAILS</label><textarea id="escortNote" style="min-height:84px" placeholder="Example: Escorted contractor from main lobby to Building 104 mechanical room. Returned to lobby; no issues."></textarea></div>
+ <button class="save" id="escortNoteBtn" disabled>＋ ADD TIMESTAMPED NOTE</button>
+ <p class="notehint" id="escortNoteHint"></p>
+ <div id="escortHistory"></div>
+</section>
+<section class="panel">
+ <div class="topline"><h2>07 / PATROL HISTORY</h2><div class="tools"><button class="secondary" id="previewBtn">⎙ PREVIEW / PRINT ALL</button><button class="secondary" id="exportBtn">↓ EXPORT CSV</button><button class="secondary" id="clearBtn">CLEAR HISTORY</button></div></div>
+ <div id="history"><div class="empty">No patrol entries saved yet.</div></div>
+</section>
+<footer>LOCAL DEVICE LOG • Entries are saved in this browser on this device. Clearing browser data erases them; export CSV for backups. <p style="color: #ffffff;"><b>CREATED BY ORLANDO COLON 2026 Ver 1.89<b><p></footer>
+</main>
+
+<div id="offModal"><div class="panel" style="width:100%;max-width:420px">
+ <h2>OFFICER SIGN-IN</h2>
+ <p class="notehint" style="margin:0 0 12px">Enter your details once. They show in the header and on printed reports from this device.</p>
+ <div class="field"><label for="offNameIn">FULL NAME</label><input id="offNameIn" maxlength="60" autocomplete="name" placeholder="First Last"></div>
+ <div class="field" style="margin-top:12px"><label for="offIdIn">OFFICER ID NUMBER</label><input id="offIdIn" maxlength="24" autocomplete="off" placeholder="ID number"></div>
+ <p class="notehint" id="offErr" style="color:#ff7b83;min-height:18px"></p>
+ <div class="actions"><button class="primary" id="offSave">SAVE</button><button class="secondary" id="offCancel">CANCEL</button></div>
+</div></div>
+<div id="report">
+ <div class="rbar"><div class="kicker">REPORT PREVIEW</div><div class="tools"><button class="primary" id="printBtn">⎙ PRINT / SAVE PDF</button><button class="secondary" id="closeReportBtn">✕ CLOSE</button></div></div>
+ <div class="paper" id="paper"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let OFFICER=load('securityOfficer',null);
+if(!OFFICER||!OFFICER.name||!OFFICER.id)OFFICER=null;
+const K_HIST='securityRoundsHistory',K_ACT='securityRoundsActive';
+const buildings=Array.from({length:9},(_,i)=>String(100+i));
+const CHECKS=[
+ {k:'doors',label:'Doors',good:'Locked',bad:'Unlocked'},
+ {k:'windows',label:'Windows',good:'Secure',bad:'Not secure'},
+ {k:'parking',label:'Parking areas',good:'Checked',bad:'Issue found'},
+ {k:'suspicious',label:'Suspicious activity',good:'None',bad:'Observed'},
+ {k:'maint',label:'Maintenance / safety',good:'None',bad:'Issue'}
+];
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn('Storage write failed',e)}}
+function saveHistory(){save(K_HIST,rounds)}
+function saveActive(){try{active?localStorage.setItem(K_ACT,JSON.stringify(active)):localStorage.removeItem(K_ACT)}catch(e){console.warn('Storage write failed',e)}}
+
+let selected='100',active=null,rounds=load(K_HIST,[]);
+if(!Array.isArray(rounds))rounds=[];
+const K_GR='securityGateRelief',K_GRA='securityGateReliefActive';
+const GATES=['North','South','East','West'];
+let gateSel='North',reliefs=load(K_GR,[]),gateActive=load(K_GRA,null);
+if(!Array.isArray(reliefs))reliefs=[];
+if(!gateActive||typeof gateActive.startMs!=='number'||gateActive.endMs)gateActive=null;
+const K_ES='securityEscorts',K_ESA='securityEscortActive';
+let escorts=load(K_ES,[]),escortActive=load(K_ESA,null);
+if(!Array.isArray(escorts))escorts=[];
+if(!escortActive||typeof escortActive.startMs!=='number'||escortActive.endMs)escortActive=null;
+const K_IN='securityIndoor',K_INA='securityIndoorActive';
+const IDX=['One','Two'];
+let indoors=load(K_IN,[]),indoorActive=load(K_INA,null),respSel='One',patrolSel='One';
+if(!Array.isArray(indoors))indoors=[];
+if(!indoorActive||typeof indoorActive.startMs!=='number'||indoorActive.endMs)indoorActive=null;
+
+const fmt=d=>new Date(d).toLocaleString([], {month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const clock12=d=>new Date(d).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function duration(ms){let s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')}
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function initBuildings(){
+ $('buildingSelect').innerHTML=buildings.map(b=>`<option value="${b}">Building ${b}</option>`).join('');
+ $('buildingButtons').innerHTML=buildings.map(b=>`<button class="building" data-building="${b}">${b}</button>`).join('');
+ $('buildingButtons').addEventListener('click',e=>{const b=e.target.closest('[data-building]')?.dataset.building;if(b)setBuilding(b)});
+ $('buildingSelect').addEventListener('change',e=>setBuilding(e.target.value));
+ setBuilding(selected);
+}
+function setBuilding(b){selected=b;$('buildingSelect').value=b;document.querySelectorAll('.building').forEach(x=>x.classList.toggle('active',x.dataset.building===b))}
+
+function tickClock(){
+ const n=new Date();
+ $('clock').textContent=n.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ $('date').textContent=n.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('elapsed').textContent=active?duration(Date.now()-active.startMs):'00:00:00';
+ $('gateElapsed').textContent=gateActive?duration(Date.now()-gateActive.startMs):'00:00:00';
+ $('escortElapsed').textContent=escortActive?duration(Date.now()-escortActive.startMs):'00:00:00';
+ $('indoorElapsed').textContent=indoorActive?duration(Date.now()-indoorActive.startMs):'00:00:00';
+}
+
+function renderChecks(){
+ const c=active?.checks||{};
+ $('checks').innerHTML=CHECKS.map(d=>{
+  const v=c[d.k]?.value,dis=active?'':'disabled';
+  return `<div class="chk"><div class="chklabel">${d.label}</div><div class="chkbtns">
+   <button class="opt good ${v==='good'?'on':''}" data-k="${d.k}" data-v="good" ${dis}>${d.good}</button>
+   <button class="opt bad ${v==='bad'?'on':''}" data-k="${d.k}" data-v="bad" ${dis}>${d.bad}</button></div></div>`;
+ }).join('');
+}
+$('checks').addEventListener('click',e=>{
+ const b=e.target.closest('[data-k]');if(!b||!active)return;
+ const k=b.dataset.k,v=b.dataset.v;active.checks=active.checks||{};
+ if(active.checks[k]?.value===v)delete active.checks[k];else active.checks[k]={value:v,time:new Date().toISOString()};
+ saveActive();renderChecks();
+});
+
+function setUI(){
+ const live=!!active;
+ $('status').textContent=live?`ROUND IN PROGRESS • BLDG ${active.building}`:'STANDBY';
+ $('status').classList.toggle('live',live);
+ $('elapsed').classList.toggle('idle',!live);
+ $('startBtn').disabled=live;$('endBtn').disabled=!live;
+ $('saveNoteBtn').disabled=!(live||rounds.length);
+ $('startTime').textContent=live?clock12(active.startMs):'—';
+ if(live){$('endTime').textContent='—';$('roundBldg').textContent=active.building}
+ $('checkHint').textContent=live?'Tap a result to record it with a timestamp. Tap again to clear.':'Start a round to record checkpoint results.';
+ $('noteHint').textContent=live?`Notes will be timestamped and attached to Building ${active.building}.`:rounds.length?`Notes will be added to the most recent round (Building ${rounds[0].building}).`:'Start a round to attach timestamped notes to it.';
+ renderChecks();tickClock();
+}
+
+function startRound(){
+ if(active)return;
+ const now=Date.now();
+ active={id:crypto.randomUUID?crypto.randomUUID():String(now),building:selected,startMs:now,start:new Date(now).toISOString(),end:null,endMs:null,notes:[],checks:{}};
+ saveActive();setUI();
+}
+function endRound(){
+ if(!active)return;
+ active.endMs=Date.now();active.end=new Date(active.endMs).toISOString();
+ active.durationMs=active.endMs-active.startMs;
+ rounds.unshift(active);saveHistory();
+ $('endTime').textContent=clock12(active.endMs);$('roundBldg').textContent=active.building;
+ active=null;saveActive();
+ setUI();$('endTime').textContent=clock12(rounds[0].endMs);$('startTime').textContent=clock12(rounds[0].startMs);
+ renderHistory();
+}
+function addNote(){
+ const text=$('noteInput').value.trim();
+ if(!text)return alert('Enter a note first.');
+ const n={time:new Date().toISOString(),text};
+ if(active){active.notes.push(n);saveActive()}
+ else if(rounds.length){n.post=true;rounds[0].notes=rounds[0].notes||[];rounds[0].notes.push(n);saveHistory();renderHistory()}
+ else return alert('Start a round before adding a timestamped note.');
+ $('noteInput').value='';$('noteHint').textContent='Note added at '+clock12(Date.now())+'.';
+}
+
+function checkResults(e){
+ return CHECKS.map(d=>{const r=e.checks?.[d.k];return r?{label:d.label,text:r.value==='good'?d.good:d.bad,bad:r.value==='bad',time:r.time}:null}).filter(Boolean);
+}
+function renderHistory(){
+ const root=$('history');
+ if(!rounds.length){root.innerHTML='<div class="empty">No patrol entries saved yet.</div>';return}
+ root.innerHTML=rounds.map((e,i)=>{
+  const res=checkResults(e),flag=res.some(r=>r.bad);
+  return `<article class="entry ${flag?'flag':''}"><div class="entryhead"><span>BUILDING ${e.building}${flag?' ⚠':''}</span><span>${duration(e.durationMs||0)}</span></div>
+  <div class="entrymeta">START ${fmt(e.start)}<br>END ${fmt(e.end)}</div>
+  ${res.length?`<div class="chips">${res.map(r=>`<span class="chip ${r.bad?'b':'g'}">${r.label}: ${r.text}</span>`).join('')}</div>`:''}
+  ${(e.notes||[]).map(n=>`<div class="noteitem"><b>${fmt(n.time)}${n.post?' (after round)':''}</b><br>${escapeHtml(n.text)}</div>`).join('')||'<div class="entrymeta">No notes recorded.</div>'}
+  <div class="tools" style="margin-top:10px"><button class="secondary" data-delete="${i}">DELETE ENTRY</button></div></article>`;
+ }).join('');
+}
+$('history').addEventListener('click',e=>{
+ const b=e.target.closest('[data-delete]');if(!b)return;
+ if(confirm('Delete this patrol entry?')){rounds.splice(Number(b.dataset.delete),1);saveHistory();renderHistory();setUI()}
+});
+
+function reportHTML(){
+ if(!rounds.length&&!reliefs.length&&!escorts.length&&!indoors.length)return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">No entries saved yet.</div>`;
+ return roundsReportHTML()+reliefHTML()+escortHTML()+indoorHTML();
+}
+function roundsReportHTML(){
+ const list=rounds.slice().reverse();
+ const total=rounds.reduce((a,e)=>a+(e.durationMs||0),0);
+ const issues=rounds.filter(e=>checkResults(e).some(r=>r.bad)).length;
+ if(!list.length)return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">No patrol entries saved yet.</div>`;
+ return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">Generated ${fmt(Date.now())}</div>
+ <div class="sum"><span><b>Rounds:</b> ${rounds.length}</span><span><b>Total patrol time:</b> ${duration(total)}</span><span><b>Rounds with flagged items:</b> ${issues}</span><span><b>Period:</b> ${fmt(list[0].start)} – ${fmt(list[list.length-1].end)}</span></div>`+
+ list.map((e,i)=>{
+  const res=checkResults(e),flag=res.some(r=>r.bad);
+  return `<div class="rnd ${flag?'flag':''}"><h3><span>#${i+1} • Building ${e.building}${flag?' • FLAGGED':''}</span><span>${duration(e.durationMs||0)}</span></h3>
+  <div class="when">Start: ${fmt(e.start)} &nbsp;|&nbsp; End: ${fmt(e.end)}</div>
+  ${res.length?`<table>${res.map(r=>`<tr><td>${r.label}</td><td class="${r.bad?'bad':''}">${r.text}</td><td>${clock12(r.time)}</td></tr>`).join('')}</table>`:'<div class="when" style="margin-top:6px">No checkpoint results recorded.</div>'}
+  ${(e.notes||[]).map(n=>`<div class="n"><b>${fmt(n.time)}${n.post?' (after round)':''}</b><br>${escapeHtml(n.text)}</div>`).join('')}</div>`;
+ }).join('');
+}
+function openReport(){$('paper').innerHTML=reportHTML();$('report').classList.add('open');$('report').scrollTop=0}
+function closeReport(){$('report').classList.remove('open')}
+
+function exportCSV(){
+ const head=['Building','Start','End','Duration',...CHECKS.map(c=>c.label),'Note Time','Note'];
+ const rows=[['Officer',OFFICER?.name||'','ID',OFFICER?.id||''],[],head];
+ rounds.forEach(e=>{
+  const chk=CHECKS.map(d=>{const r=e.checks?.[d.k];return r?(r.value==='good'?d.good:d.bad):''});
+  const base=[e.building,e.start,e.end,duration(e.durationMs||0),...chk];
+  if(!e.notes?.length)rows.push([...base,'','']);else e.notes.forEach(n=>rows.push([...base,n.time,n.text]));
+ });
+ if(reliefs.length){
+  rows.push([]);rows.push(['GATE RELIEF']);rows.push(['Gate','Start','Stop','Duration']);
+  reliefs.forEach(e=>rows.push([e.gate,e.start,e.end,duration(e.durationMs||0)]));
+ }
+ if(escorts.length){
+  rows.push([]);rows.push(['ESCORT']);rows.push(['Start','Stop','Duration','Note Time','Note']);
+  escorts.forEach(e=>{const b=[e.start,e.end,duration(e.durationMs||0)];if(!e.notes?.length)rows.push([...b,'','']);else e.notes.forEach(n=>rows.push([...b,n.time,n.text]))});
+ }
+ if(indoors.length){
+  rows.push([]);rows.push(['INDOOR ROUNDS - YZ']);rows.push(['Response','Patrol','Start','Stop','Duration','Note Time','Type','Alarm Response','Note']);
+  indoors.forEach(e=>{const b=[e.response,e.patrol,e.start,e.end,duration(e.durationMs||0)];if(!e.notes?.length)rows.push([...b,'','','','']);else e.notes.forEach(n=>rows.push([...b,n.time,n.alarm?'ALARM':'NOTE',n.alarm?n.response:'',n.text]))});
+ }
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.href=url;a.download='security-rounds-log'+(OFFICER?'-'+String(OFFICER.id).replace(/[^\w-]/g,''):'')+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+$('startBtn').addEventListener('click',startRound);
+$('endBtn').addEventListener('click',endRound);
+$('saveNoteBtn').addEventListener('click',addNote);
+$('exportBtn').addEventListener('click',exportCSV);
+$('previewBtn').addEventListener('click',openReport);
+$('closeReportBtn').addEventListener('click',closeReport);
+$('printBtn').addEventListener('click',()=>window.print());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReport()});
+$('clearBtn').addEventListener('click',()=>{
+ if(confirm('Permanently clear all saved patrol history, gate relief, escort, and indoor round entries from this browser?')){rounds=[];saveHistory();renderHistory();setUI();reliefs=[];saveReliefs();renderReliefs();escorts=[];saveEscorts();renderEscorts();indoors=[];saveIndoors();renderIndoor()}
+});
+
+// ===== Gate relief =====
+function saveReliefs(){save(K_GR,reliefs)}
+function saveGateActive(){try{gateActive?localStorage.setItem(K_GRA,JSON.stringify(gateActive)):localStorage.removeItem(K_GRA)}catch(e){console.warn('Storage write failed',e)}}
+function setGate(g){gateSel=g;document.querySelectorAll('.gate').forEach(x=>x.classList.toggle('active',x.dataset.gate===g))}
+function initGates(){
+ $('gateButtons').innerHTML=GATES.map(g=>`<button class="gate" data-gate="${g}">${g.toUpperCase()}</button>`).join('');
+ $('gateButtons').addEventListener('click',e=>{const g=e.target.closest('[data-gate]')?.dataset.gate;if(g)setGate(g)});
+ $('gateStartBtn').addEventListener('click',startRelief);
+ $('gateEndBtn').addEventListener('click',endRelief);
+ $('gateHistory').addEventListener('click',e=>{
+  const b=e.target.closest('[data-gdelete]');if(!b)return;
+  if(confirm('Delete this gate relief entry?')){reliefs.splice(Number(b.dataset.gdelete),1);saveReliefs();renderReliefs()}
+ });
+ setGate(gateActive?gateActive.gate:gateSel);
+}
+function setGateUI(){
+ const live=!!gateActive;
+ $('gateStatus').textContent=live?`RELIEF ACTIVE • ${gateActive.gate.toUpperCase()} GATE`:'NO RELIEF';
+ $('gateStatus').classList.toggle('live',live);
+ $('gateElapsed').classList.toggle('idle',!live);
+ $('gateStartBtn').disabled=live;$('gateEndBtn').disabled=!live;
+ if(live){$('gateName').textContent=gateActive.gate.toUpperCase();$('gateStart').textContent=clock12(gateActive.startMs);$('gateEnd').textContent='—'}
+ tickClock();
+}
+function startRelief(){
+ if(gateActive)return;
+ const now=Date.now();
+ gateActive={id:crypto.randomUUID?crypto.randomUUID():String(now),gate:gateSel,startMs:now,start:new Date(now).toISOString(),end:null,endMs:null};
+ saveGateActive();setGateUI();
+}
+function endRelief(){
+ if(!gateActive)return;
+ gateActive.endMs=Date.now();gateActive.end=new Date(gateActive.endMs).toISOString();
+ gateActive.durationMs=gateActive.endMs-gateActive.startMs;
+ const done=gateActive;
+ reliefs.unshift(done);saveReliefs();
+ gateActive=null;saveGateActive();setGateUI();
+ $('gateName').textContent=done.gate.toUpperCase();$('gateStart').textContent=clock12(done.startMs);$('gateEnd').textContent=clock12(done.endMs);
+ renderReliefs();
+}
+function renderReliefs(){
+ const root=$('gateHistory');
+ if(!reliefs.length){root.innerHTML='<div class="empty">No gate relief entries saved yet.</div>';return}
+ root.innerHTML=reliefs.map((e,i)=>`<article class="entry"><div class="entryhead"><span>${e.gate.toUpperCase()} GATE RELIEF</span><span>${duration(e.durationMs||0)}</span></div><div class="entrymeta">START ${fmt(e.start)}<br>STOP ${fmt(e.end)}</div><div class="tools" style="margin-top:10px"><button class="secondary" data-gdelete="${i}">DELETE ENTRY</button></div></article>`).join('');
+}
+function reliefHTML(){
+ if(!reliefs.length)return '';
+ const list=reliefs.slice().reverse(),total=reliefs.reduce((a,e)=>a+(e.durationMs||0),0);
+ return `<div class="sum" style="margin-top:18px"><span><b>GATE RELIEF LOG</b></span><span><b>Reliefs:</b> ${reliefs.length}</span><span><b>Total relief time:</b> ${duration(total)}</span></div>
+ <table class="gt"><tr><th>#</th><th>Gate</th><th>Start</th><th>Stop</th><th>Duration</th></tr>${list.map((e,i)=>`<tr><td>${i+1}</td><td>${e.gate}</td><td>${fmt(e.start)}</td><td>${fmt(e.end)}</td><td>${duration(e.durationMs||0)}</td></tr>`).join('')}</table>`;
+}
+
+// ===== Escort =====
+function saveEscorts(){save(K_ES,escorts)}
+function saveEscortActive(){try{escortActive?localStorage.setItem(K_ESA,JSON.stringify(escortActive)):localStorage.removeItem(K_ESA)}catch(e){console.warn('Storage write failed',e)}}
+function initEscorts(){
+ $('escortStartBtn').addEventListener('click',startEscort);
+ $('escortEndBtn').addEventListener('click',endEscort);
+ $('escortNoteBtn').addEventListener('click',addEscortNote);
+ $('escortHistory').addEventListener('click',e=>{
+  const b=e.target.closest('[data-edelete]');if(!b)return;
+  if(confirm('Delete this escort entry?')){escorts.splice(Number(b.dataset.edelete),1);saveEscorts();renderEscorts()}
+ });
+}
+function setEscortUI(){
+ const live=!!escortActive;
+ $('escortStatus').textContent=live?'ESCORT IN PROGRESS':'NO ESCORT';
+ $('escortStatus').classList.toggle('live',live);
+ $('escortElapsed').classList.toggle('idle',!live);
+ $('escortStartBtn').disabled=live;$('escortEndBtn').disabled=!live;
+ updateEscortNoteUI();
+ if(live){$('escortStart').textContent=clock12(escortActive.startMs);$('escortEnd').textContent='—'}
+ tickClock();
+}
+function startEscort(){
+ if(escortActive)return;
+ const now=Date.now();
+ escortActive={id:crypto.randomUUID?crypto.randomUUID():String(now),startMs:now,start:new Date(now).toISOString(),end:null,endMs:null,notes:[]};
+ saveEscortActive();setEscortUI();
+}
+function endEscort(){
+ if(!escortActive)return;
+ escortActive.endMs=Date.now();escortActive.end=new Date(escortActive.endMs).toISOString();
+ escortActive.durationMs=escortActive.endMs-escortActive.startMs;
+ const done=escortActive;
+ escorts.unshift(done);saveEscorts();
+ escortActive=null;saveEscortActive();setEscortUI();
+ $('escortStart').textContent=clock12(done.startMs);$('escortEnd').textContent=clock12(done.endMs);
+ renderEscorts();
+}
+function renderEscorts(){
+ updateEscortNoteUI();
+ const root=$('escortHistory');
+ if(!escorts.length){root.innerHTML='<div class="empty">No escort entries saved yet.</div>';return}
+ root.innerHTML=escorts.map((e,i)=>`<article class="entry"><div class="entryhead"><span>ESCORT</span><span>${duration(e.durationMs||0)}</span></div><div class="entrymeta">START ${fmt(e.start)}<br>STOP ${fmt(e.end)}</div>${(e.notes||[]).map(n=>`<div class="noteitem"><b>${fmt(n.time)}${n.post?' (after escort)':''}</b><br>${escapeHtml(n.text)}</div>`).join('')||'<div class="entrymeta">No notes recorded.</div>'}<div class="tools" style="margin-top:10px"><button class="secondary" data-edelete="${i}">DELETE ENTRY</button></div></article>`).join('');
+}
+function updateEscortNoteUI(){
+ $('escortNoteBtn').disabled=!(escortActive||escorts.length);
+ $('escortNoteHint').textContent=escortActive?'Notes will be timestamped and attached to the active escort.':escorts.length?'Notes will be added to the most recent escort.':'Start an escort to attach timestamped notes to it.';
+}
+function addEscortNote(){
+ const text=$('escortNote').value.trim();
+ if(!text)return alert('Enter a note first.');
+ const n={time:new Date().toISOString(),text};
+ if(escortActive){escortActive.notes=escortActive.notes||[];escortActive.notes.push(n);saveEscortActive()}
+ else if(escorts.length){n.post=true;escorts[0].notes=escorts[0].notes||[];escorts[0].notes.push(n);saveEscorts();renderEscorts()}
+ else return alert('Start an escort before adding a timestamped note.');
+ $('escortNote').value='';$('escortNoteHint').textContent='Note added at '+clock12(Date.now())+'.';
+}
+function escortHTML(){
+ if(!escorts.length)return '';
+ const list=escorts.slice().reverse(),total=escorts.reduce((a,e)=>a+(e.durationMs||0),0);
+ return `<div class="sum" style="margin-top:18px"><span><b>ESCORT LOG</b></span><span><b>Escorts:</b> ${escorts.length}</span><span><b>Total escort time:</b> ${duration(total)}</span></div>
+ <table class="gt"><tr><th>#</th><th>Start</th><th>Stop</th><th>Duration</th></tr>${list.map((e,i)=>`<tr><td>${i+1}</td><td>${fmt(e.start)}</td><td>${fmt(e.end)}</td><td>${duration(e.durationMs||0)}</td></tr>${(e.notes||[]).map(n=>`<tr><td></td><td colspan="3" style="white-space:pre-wrap"><b>${fmt(n.time)}${n.post?' (after escort)':''}</b> — ${escapeHtml(n.text)}</td></tr>`).join('')}`).join('')}</table>`;
+}
+
+// ===== Officer profile =====
+function offLine(){return 'Officer: '+escapeHtml(OFFICER?.name||'—')+' • ID # '+escapeHtml(OFFICER?.id||'—')}
+function renderOfficer(){$('offName').textContent=OFFICER?.name||'—';$('offId').textContent=OFFICER?.id||'—'}
+function openOfficer(){
+ $('offNameIn').value=OFFICER?.name||'';$('offIdIn').value=OFFICER?.id||'';
+ $('offErr').textContent='';$('offCancel').hidden=!OFFICER;
+ $('offModal').classList.add('open');setTimeout(()=>$('offNameIn').focus(),50);
+}
+function saveOfficer(){
+ const n=$('offNameIn').value.trim(),i=$('offIdIn').value.trim();
+ if(!n||!i){$('offErr').textContent='Enter both your full name and officer ID.';return}
+ OFFICER={name:n,id:i};save('securityOfficer',OFFICER);
+ $('offModal').classList.remove('open');renderOfficer();
+}
+$('offEdit').addEventListener('click',openOfficer);
+$('offSave').addEventListener('click',saveOfficer);
+$('offCancel').addEventListener('click',()=>{if(OFFICER)$('offModal').classList.remove('open')});
+['offNameIn','offIdIn'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')saveOfficer()}));
+
+// ===== Indoor rounds (YZ) =====
+function saveIndoors(){save(K_IN,indoors)}
+function saveIndoorActive(){try{indoorActive?localStorage.setItem(K_INA,JSON.stringify(indoorActive)):localStorage.removeItem(K_INA)}catch(e){console.warn('Storage write failed',e)}}
+function setIndoorSel(){
+ document.querySelectorAll('[data-resp]').forEach(x=>x.classList.toggle('active',x.dataset.resp===respSel));
+ document.querySelectorAll('[data-patrol]').forEach(x=>x.classList.toggle('active',x.dataset.patrol===patrolSel));
+}
+function initIndoor(){
+ $('respButtons').innerHTML=IDX.map(r=>`<button class="ibtn" data-resp="${r}">RESPONSE ${r.toUpperCase()}</button>`).join('');
+ $('patrolButtons').innerHTML=IDX.map(r=>`<button class="ibtn" data-patrol="${r}">PATROL ${r.toUpperCase()}</button>`).join('');
+ $('respButtons').addEventListener('click',e=>{const v=e.target.closest('[data-resp]')?.dataset.resp;if(v){respSel=v;setIndoorSel()}});
+ $('patrolButtons').addEventListener('click',e=>{const v=e.target.closest('[data-patrol]')?.dataset.patrol;if(v){patrolSel=v;setIndoorSel()}});
+ if(indoorActive){respSel=indoorActive.response;patrolSel=indoorActive.patrol}
+ setIndoorSel();
+ $('indoorStartBtn').addEventListener('click',startIndoor);
+ $('indoorEndBtn').addEventListener('click',endIndoor);
+ $('indoorNoteBtn').addEventListener('click',()=>addIndoorEntry(false));
+ $('indoorAlarmBtn').addEventListener('click',()=>addIndoorEntry(true));
+ $('indoorHistory').addEventListener('click',e=>{
+  const b=e.target.closest('[data-idelete]');if(!b)return;
+  if(confirm('Delete this indoor round entry?')){indoors.splice(Number(b.dataset.idelete),1);saveIndoors();renderIndoor()}
+ });
+}
+function updateIndoorNoteUI(){
+ const ok=!!(indoorActive||indoors.length);
+ $('indoorNoteBtn').disabled=!ok;$('indoorAlarmBtn').disabled=!ok;
+ $('indoorNoteHint').textContent=indoorActive?'Notes attach to the active round. ALARM is tagged with the response selected when pressed (text in the notes box is included; optional).':indoors.length?'Notes and alarms will be added to the most recent round.':'Start an indoor round to record notes and alarms.';
+}
+function setIndoorUI(){
+ const live=!!indoorActive;
+ $('indoorStatus').textContent=live?`ROUND IN PROGRESS • RESP ${indoorActive.response.toUpperCase()} • PATROL ${indoorActive.patrol.toUpperCase()}`:'NO ROUND';
+ $('indoorStatus').classList.toggle('live',live);
+ $('indoorElapsed').classList.toggle('idle',!live);
+ $('indoorStartBtn').disabled=live;$('indoorEndBtn').disabled=!live;
+ if(live){$('inResp').textContent=indoorActive.response.toUpperCase();$('inPatrol').textContent=indoorActive.patrol.toUpperCase();$('inStart').textContent=clock12(indoorActive.startMs);$('inEnd').textContent='—'}
+ updateIndoorNoteUI();tickClock();
+}
+function startIndoor(){
+ if(indoorActive)return;
+ const now=Date.now();
+ indoorActive={id:crypto.randomUUID?crypto.randomUUID():String(now),response:respSel,patrol:patrolSel,startMs:now,start:new Date(now).toISOString(),end:null,endMs:null,notes:[]};
+ saveIndoorActive();setIndoorUI();
+}
+function endIndoor(){
+ if(!indoorActive)return;
+ indoorActive.endMs=Date.now();indoorActive.end=new Date(indoorActive.endMs).toISOString();
+ indoorActive.durationMs=indoorActive.endMs-indoorActive.startMs;
+ const done=indoorActive;
+ indoors.unshift(done);saveIndoors();
+ indoorActive=null;saveIndoorActive();setIndoorUI();
+ $('inResp').textContent=done.response.toUpperCase();$('inPatrol').textContent=done.patrol.toUpperCase();$('inStart').textContent=clock12(done.startMs);$('inEnd').textContent=clock12(done.endMs);
+ renderIndoor();
+}
+function addIndoorEntry(alarm){
+ const raw=$('indoorNote').value.trim();
+ if(!alarm&&!raw)return alert('Enter a note first.');
+ const target=indoorActive||indoors[0];
+ if(!target)return alert('Start an indoor round before adding notes.');
+ const n={time:new Date().toISOString(),text:raw||'Alarm activated'};
+ if(alarm){n.alarm=true;n.response=respSel}
+ if(!indoorActive)n.post=true;
+ target.notes=target.notes||[];target.notes.push(n);
+ if(indoorActive)saveIndoorActive();else{saveIndoors();renderIndoor()}
+ const a=target.notes.filter(x=>x.alarm).length,t=target.notes.length-a;
+ $('indoorNote').value='';
+ $('indoorNoteHint').textContent=(alarm?`ALARM recorded for Response ${respSel} at `:'Note added at ')+clock12(Date.now())+` — ${a} alarm(s), ${t} note(s) on this round.`;
+}
+function indoorNoteHTML(n){
+ return n.alarm
+  ?`<div class="noteitem alarmitem"><b>ALARM — RESPONSE ${String(n.response).toUpperCase()} • ${fmt(n.time)}${n.post?' (after round)':''}</b><br>${escapeHtml(n.text)}</div>`
+  :`<div class="noteitem"><b>${fmt(n.time)}${n.post?' (after round)':''}</b><br>${escapeHtml(n.text)}</div>`;
+}
+function renderIndoor(){
+ updateIndoorNoteUI();
+ const root=$('indoorHistory');
+ if(!indoors.length){root.innerHTML='<div class="empty">No indoor round entries saved yet.</div>';return}
+ root.innerHTML=indoors.map((e,i)=>{
+  const al=(e.notes||[]).some(n=>n.alarm);
+  return `<article class="entry ${al?'flag':''}"><div class="entryhead"><span>YZ • RESPONSE ${e.response.toUpperCase()} • PATROL ${e.patrol.toUpperCase()}${al?' ⚠':''}</span><span>${duration(e.durationMs||0)}</span></div><div class="entrymeta">START ${fmt(e.start)}<br>STOP ${fmt(e.end)}</div>${(e.notes||[]).map(indoorNoteHTML).join('')||'<div class="entrymeta">No notes recorded.</div>'}<div class="tools" style="margin-top:10px"><button class="secondary" data-idelete="${i}">DELETE ENTRY</button></div></article>`;
+ }).join('');
+}
+function indoorHTML(){
+ if(!indoors.length)return '';
+ const list=indoors.slice().reverse(),total=indoors.reduce((a,e)=>a+(e.durationMs||0),0),alarms=indoors.reduce((a,e)=>a+(e.notes||[]).filter(n=>n.alarm).length,0);
+ return `<div class="sum" style="margin-top:18px"><span><b>INDOOR ROUNDS — YZ</b></span><span><b>Rounds:</b> ${indoors.length}</span><span><b>Total time:</b> ${duration(total)}</span><span><b>Alarms:</b> ${alarms}</span></div>
+ <table class="gt"><tr><th>#</th><th>Response</th><th>Patrol</th><th>Start</th><th>Stop</th><th>Duration</th></tr>${list.map((e,i)=>`<tr><td>${i+1}</td><td>${e.response}</td><td>${e.patrol}</td><td>${fmt(e.start)}</td><td>${fmt(e.end)}</td><td>${duration(e.durationMs||0)}</td></tr>${(e.notes||[]).map(n=>`<tr><td></td><td colspan="5" style="white-space:pre-wrap${n.alarm?';color:#b51f2a':''}"><b>${n.alarm?'ALARM — Response '+n.response+' • ':''}${fmt(n.time)}${n.post?' (after round)':''}</b> — ${escapeHtml(n.text)}</td></tr>`).join('')}`).join('')}</table>`;
+}
+
+// Boot: restore unfinished round
+initBuildings();
+const saved=load(K_ACT,null);
+if(saved&&typeof saved.startMs==='number'&&!saved.endMs){
+ active=Object.assign({notes:[],checks:{}},saved);
+ setBuilding(active.building);
+}
+renderHistory();setUI();
+initGates();renderReliefs();setGateUI();
+initEscorts();renderEscorts();setEscortUI();
+initIndoor();renderIndoor();setIndoorUI();
+renderOfficer();if(!OFFICER)openOfficer();
+setInterval(tickClock,250);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body></html>
