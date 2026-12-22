@@ -391,15 +391,15 @@ $('history').addEventListener('click',e=>{
 });
 
 function reportHTML(){
- if(!rounds.length&&!reliefs.length&&!escorts.length&&!indoors.length)return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">No entries saved yet.</div>`;
+ if(!rounds.length&&!reliefs.length&&!escorts.length&&!indoors.length)return `<h1>SECURITY ACTIVITY TRACKER</h1><div class="meta">${offLine()}</div><div class="meta">No entries saved yet.</div>`;
  return roundsReportHTML()+reliefHTML()+escortHTML()+indoorHTML();
 }
 function roundsReportHTML(){
  const list=rounds.slice().reverse();
  const total=rounds.reduce((a,e)=>a+(e.durationMs||0),0);
  const issues=rounds.filter(e=>checkResults(e).some(r=>r.bad)).length;
- if(!list.length)return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">No patrol entries saved yet.</div>`;
- return `<h1>SECURITY ROUNDS LOG</h1><div class="meta">${offLine()}</div><div class="meta">Generated ${fmt(Date.now())}</div>
+ if(!list.length)return `<h1>SECURITY ACTIVITY TRACKER</h1><div class="meta">${offLine()}</div><div class="meta">No patrol entries saved yet.</div>`;
+ return `<h1>SECURITY ACTIVITY TRACKER</h1><div class="meta">${offLine()}</div><div class="meta">Generated ${fmt(Date.now())}</div>
  <div class="sum"><span><b>Rounds:</b> ${rounds.length}</span><span><b>Total patrol time:</b> ${duration(total)}</span><span><b>Rounds with flagged items:</b> ${issues}</span><span><b>Period:</b> ${fmt(list[0].start)} – ${fmt(list[list.length-1].end)}</span></div>`+
  list.map((e,i)=>{
   const res=checkResults(e),flag=res.some(r=>r.bad);
