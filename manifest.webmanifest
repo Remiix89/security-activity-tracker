@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Security Activity Tracker",
-  "short_name": "Activity Tracker",
+  "name": "Security Rounds Log",
+  "short_name": "Rounds Log",
   "description": "Security patrol, gate relief, and escort logging.",
   "start_url": "./",
   "scope": "./",
